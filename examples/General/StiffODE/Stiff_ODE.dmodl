@@ -1,0 +1,32 @@
+Header:
+	maxIter = 60 	//Solution start time for time domain (ODE and DAE) problems
+	report = Solved 	//Only successfully solved cases
+	maxReps = -1 	//Used to limit repetitions (-1: no limit)
+	outToTxt = false 	//true: create output txt file for results, fale: output file was not created
+	txtFile = "" 	//only valid if outToTxt was set to true
+	startTime = 0	//Solution start time for time domain (ODE and DAE) problems
+	dTime = 0.1	//Integration time step for time domain (ODE and DAE) problems
+	endTime = 1	//Solution end time step for time domain (ODE and DAE) problems
+end
+
+// Stiff linear test problem with known closed-form solution (Prothero-Robinson type)
+//   y' = -lam*(y - cos(t)) - sin(t),   y(0) = 1
+//   exact solution (for any lam):  y(t) = cos(t)
+// The eigenvalue of the Jacobian is -lam, so the problem is stiff for large lam,
+// while the solution itself is smooth. Stability of an explicit method requires
+// h < ~2.78/lam (explicit RK4). A-stable implicit RK methods have no such limit.
+// Run with RK2, RK4 and RK6 (change method=...) at h = 0.1, 0.01, 0.001 and T = 1 s.
+Model [domain=real method=RK2 name="stiff ODE" type=ODE]:
+Vars [out=true]:
+	y = 1
+Params:
+	lam = 10000;
+	t = 0
+	y_exact = cos(t) [out = true]
+	error = 0 [out = true]
+ODEs:
+	y' = -lam*(y - cos(t)) - sin(t)
+PostProc:
+	y_exact = cos(t)
+	error = y - y_exact
+end

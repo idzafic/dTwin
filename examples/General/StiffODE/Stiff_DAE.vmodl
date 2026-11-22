@@ -1,0 +1,19 @@
+Header:
+	newTab = false 	//true:Create new tab whenever figure changes, false: update figure in the existing tab
+end
+Model [name="Diff Test"]:
+Plots [backColor=auto]: //backColor: auto - system back color, light - white backcolor, dark - black background color
+	//plot obtained precision per iteration
+	linePlot [xLabel="t" yLabel="y, y_exact" name="ResComparisonRK4"]:
+		@x << t
+		@y << y [width=2 colorL=black colorD=cyan name="y"]
+		@y << y_exact [width=2 colorL=darkRed colorD=red name="y_exact"]
+		@y << error [width=2 colorL=darkRed colorD=red pattern=dot name="error"]
+		@cond -> repeat# == 0
+	end
+	linePlot [minY=-0.02 maxY=0.02 xLabel="t" yLabel="error" name="Error IRK4"]:
+		@x << t
+		@y << error [width=2 colorL=darkRed colorD=red name="error"]
+		@cond -> repeat# == 0
+	end
+end //end of visual model
