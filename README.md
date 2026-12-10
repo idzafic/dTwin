@@ -6,7 +6,10 @@ ODEs, DAEs, Laplace transfer functions) together with `if/else` and `switch/case
 text model file (`.dmodl`). dTwin parses the model, builds the expression trees, derives all
 Jacobians symbolically, and solves the problem with Newton-Raphson, Gauss-Newton or implicit
 Runge-Kutta methods in native C++. The same model runs in the **desktop application**, from
-**Python** (`pip install dTwin`), from the terminal (**modelSolver**) and from **C++**.
+**Python** (`pip install dTwin`), from the terminal (**modelSolver**) and from **C++** (the **modSolver**
+library of [natID](https://github.com/idzafic/natID) with the `sc/IModel.h` interface). Together with the
+natID libraries **netOp** (TCP, HTTP and WebSockets) and **natCode** (code-editor controls), dTwin is a
+complete toolkit for building digital twin and hardware-in-the-loop applications in C++ and in Python.
 
 <img src="images/IEEE9-01.jpg" alt="dTwin main editor with a dynamic IEEE 9-bus model and its plot configuration" width="1000"/>
 
@@ -29,13 +32,14 @@ Runge-Kutta methods in native C++. The same model runs in the **desktop applicat
 13. [Python package](#13-python-package)
 14. [Gymnasium wrapper (reinforcement learning and ML)](#14-gymnasium-wrapper-reinforcement-learning-and-ml)
 15. [Digital twins, real time and hardware-in-the-loop](#15-digital-twins-real-time-and-hardware-in-the-loop)
-16. [modelSolver: terminal solver](#16-modelsolver-terminal-solver)
-17. [MATPOWER converters (Python)](#17-matpower-converters-python)
-18. [C++ plugins](#18-c-plugins)
-19. [Interoperability with AI tools and LLMs](#19-interoperability-with-ai-tools-and-llms)
-20. [Repository layout](#20-repository-layout)
-21. [How to cite dTwin](#21-how-to-cite-dtwin)
-22. [License and contact](#22-license-and-contact)
+16. [C++ interface: modSolver, IModel.h, natCode and netOp](#16-c-interface-modsolver-imodelh-natcode-and-netop)
+17. [modelSolver: terminal solver](#17-modelsolver-terminal-solver)
+18. [MATPOWER converters (Python)](#18-matpower-converters-python)
+19. [C++ plugins](#19-c-plugins)
+20. [Interoperability with AI tools and LLMs](#20-interoperability-with-ai-tools-and-llms)
+21. [Repository layout](#21-repository-layout)
+22. [How to cite dTwin](#22-how-to-cite-dtwin)
+23. [License and contact](#23-license-and-contact)
 
 ---
 
@@ -66,6 +70,20 @@ Runge-Kutta methods in native C++. The same model runs in the **desktop applicat
   This was tested on the telegrapher's equations (transmission lines).
 - **Monte Carlo and studies in the model itself.** Random distributions, statistics collectors and
   repeat loops (`Distribs`, `Stats`, `Repeats`) turn one model into a full study.
+- **C++ and Python dTwin apps.** The **modSolver** library of [natID](https://github.com/idzafic/natID)
+  gives C++ applications the capability of solving the nonlinear static (NLE, WLS, EC-WLS) and dynamic
+  (ODE, DAE) problems defined with dTwin. It is used through the header `sc/IModel.h`
+  ([section 16](#16-c-interface-modsolver-imodelh-natcode-and-netop)); Python uses the same core through
+  `pip install dTwin`. Once communication with the real world is implemented (in C++ with **netOp**), the
+  same model becomes a working digital twin app in C++ or in Python.
+- **Hardware-in-the-loop in C++ and Python.** The application calls `step()` at the pace of its own clock
+  and exchanges signals with real devices between steps; large models step faster than real time.
+- **WebSockets and client-server out of the box (C++).** natID **netOp** contains an asynchronous HTTP
+  server, a WebSocket server and a WebSocket client. A twin can run a small web server for **reporting and
+  tracking**, **push notifications** to all connected clients (states, alarms, events) and accept
+  **method invocations** from clients (set points, switching, what-if runs).
+- **Embedded model editors.** The natID **natCode** library provides GUI controls for code editors
+  (`gui::CodeEdit`, `gui::CodeEditor`), so your own app can let users write and change `.dmodl` models.
 - **AI-friendly.** Models are short, readable text. An LLM writes them as easily as it writes equations,
   and the Python package loads them from a string.
 - **Cross-platform native code.** macOS (Apple Silicon and Intel), Windows and Linux.
@@ -157,11 +175,12 @@ end
 | **dTwin desktop application** | Native C++ editor and simulator: syntax-highlighted model editor, templates, examples, plot viewer (zoom, export to image), result table (copy, export to txt/xml), plugin host | [Releases](https://github.com/idzafic/dTwin/releases) |
 | **Python package `dTwin`** | `pip install dTwin`: load `.dmodl` models (file or string), solve, step, read and set parameters and variables. Includes a Gymnasium wrapper | [PyPI](https://pypi.org/project/dTwin/), [examples/python](examples/python) |
 | **modelSolver** | Terminal solver for `.dmodl` files, for scripting without Python | [github.com/idzafic/modelSolver](https://github.com/idzafic/modelSolver) |
-| **C++ libraries** | Dynamic libraries with the common `IModel` / solver interfaces for C++ applications | [examplesInCpp](examplesInCpp) |
+| **modSolver (C++)** | natID library that solves the static (NLE, WLS, EC-WLS; real/complex) and dynamic (ODE, DAE) problems defined with dTwin; used through `sc/IModel.h` | [natID](https://github.com/idzafic/natID), [examplesInCpp](examplesInCpp), [section 16](#16-c-interface-modsolver-imodelh-natcode-and-netop) |
+| **natCode (C++)** | natID GUI controls for building code editors (`gui::CodeEdit`, `gui::CodeEditor`, status bar, logger) | [natID](https://github.com/idzafic/natID) |
 | **C++ plugins** | Converters with their own GUI that create a main model and a visual model directly in the editor | [Plugin](Plugin), [Plugin/README.md](Plugin/README.md) |
 | **MATPOWER converters** | Python scripts: MATPOWER case to power flow, state estimation and dynamic `.dmodl` models | [Converters/PSA](Converters/PSA) |
 | **VS Code extension** | Syntax coloring for `.dmodl` / `.vmodl` | [VSCode_Extension](VSCode_Extension) |
-| **Tiny C++ HTTP & WebSocket server** | Lightweight server for remote, scalable digital twin deployment | (part of the framework) |
+| **netOp (C++)** | natID networking: asynchronous TCP, a small HTTP server, WebSocket server and client; client-server twins with web reporting, push notifications and remote method invocation | [natID](https://github.com/idzafic/natID), [section 16.4](#164-client-server-digital-twins-with-netop-http--websockets) |
 
 <img src="images/menuOptions.jpg" alt="Model menu of the dTwin application" width="1000"/>
 
@@ -1265,8 +1284,9 @@ dTwin deliberately does **not** provide time synchronization or communication, b
 1. **Time synchronization** is yours: call `step()` (or `step(n)`) when your clock, your PLC cycle or your
    HIL rig says so. The integration step `dTime` and the exchange period can differ (for example 1 ms
    steps, 10 ms exchange).
-2. **Communication** is yours: OPC UA, Modbus, MQTT, IEC 61850, a database, a WebSocket (the framework
-   contains a small C++ HTTP/WebSocket server).
+2. **Communication** is yours: OPC UA, Modbus, MQTT, IEC 61850, a database, TCP or WebSockets. In C++,
+   natID **netOp** provides asynchronous TCP, an HTTP server and WebSocket server/client
+   ([section 16.4](#164-client-server-digital-twins-with-netop-http--websockets)).
 3. **Before each step**: set parameters from measurements (loads, set points, breaker states), or
    overwrite states.
 4. **After each step**: read outputs, compare them with the world (residuals), raise alarms, re-estimate
@@ -1275,13 +1295,222 @@ dTwin deliberately does **not** provide time synchronization or communication, b
 [`examples/python/dynamic/digital_twin_loop.py`](examples/python/dynamic/digital_twin_loop.py) shows the
 pattern at 100 Hz with a simulated plant, and paces itself to the wall clock with `--realtime`.
 Because a step of a large network is fast (see [section 1](#1-what-makes-dtwin-different)), the same loop
-can close a **hardware-in-the-loop** test. From C++ the same `IModel`/solver interface is available
-([`examplesInCpp/modSolverTest`](examplesInCpp/modSolverTest)), and with C++ and Python you can build a
-whole palette of dTwin apps around one model: operator dashboards, what-if tools, estimators, trainers.
+can close a **hardware-in-the-loop** test, in Python or in C++. In C++ the model is driven through the
+**modSolver** library and `sc/IModel.h` with exactly the same `reset()` / `step()` / get / set pattern
+([section 16.3](#163-dynamic-model-the-digital-twin-step-loop-in-c)), and netOp adds the web server,
+push notifications and remote method invocations of a client-server twin. With C++ and Python you can
+build a whole palette of dTwin apps around one model: operator dashboards, what-if tools, estimators,
+trainers, HIL rigs.
 
 ---
 
-## 16. modelSolver: terminal solver
+## 16. C++ interface: modSolver, IModel.h, natCode and netOp
+
+Everything the Python package does is also available to native C++ applications through the
+**[natID](https://github.com/idzafic/natID)** framework. Four natID libraries matter for dTwin apps:
+
+| natID library | What it gives a dTwin app | Headers / examples |
+|---|---|---|
+| **modSolver** | Solves the nonlinear **static** (NLE, WLS, EC-WLS; real or complex) and **dynamic** (ODE, DAE) problems defined in `.dmodl` files or strings. It is the same solver core used by the dTwin application, the Python package and modelSolver. | [`sc/IModel.h`](https://github.com/idzafic/natID/blob/main/natID.SDK/Common/Include/sc/IModel.h); [`examplesInCpp/modSolverTest`](examplesInCpp/modSolverTest), natID `natID.Examples/dTwin/modSolverTest` |
+| **natCode** | GUI controls for code editors: `gui::CodeEdit` (syntax-highlighted editing control), `gui::CodeEditor` (line numbers + editor + status bar), `gui::CodeEditorStatusBar`, `gui::CodeEditLogger`. Use them to let users write or tweak `.dmodl` models inside your own app. | `gui/natCode.h`, `gui/CodeEdit.h`, `gui/CodeEditor.h` |
+| **netOp** (natNet) | Asynchronous TCP sockets, a small **HTTP server**, **WebSocket** server and client, all integrated with the natID GUI event loop. This is how a twin talks to the real world and to its users. | `no/netOp.h`, `no/WebServer.h`, `no/WSServerManager.h`, `no/WSClientManager.h`, `no/WebClient.h`, `no/TCPServer.h`, `no/TCPClient.h`; natID examples `ChatServer`, `ChatClient`, `Networking/HTTPTest` |
+| **natGUI** | Native, cross-platform GUI (windows, views, plots, tables, dark/light mode) | natID examples `A_Selected/DigitTwinTest` (a complete GUI twin with a time-driven DAE), and many more |
+
+`sc/IModel.h` is the public header of **modSolver**: include it and link the `modSolver` library (plus
+`symbComp` and `matrix`, see [`examplesInCpp/modSolverTest/modSolverTest.cmake`](examplesInCpp/modSolverTest/modSolverTest.cmake)).
+
+### 16.1 The `IModel` interface
+
+```cpp
+namespace sc {
+class IStatic {                       // solver interface of static models
+public:
+    enum class Problem : unsigned char { NLE = 0, WLS };   // WLS covers EC-WLS (ECs group)
+    virtual sc::Solution solve() = 0;                      // runs the full Repeats loop
+};
+
+class IDynamic {                      // solver interface of dynamic models
+public:
+    enum class Problem : unsigned char { ODE = 0, DAE };
+    virtual bool         reset(double t0 = 0) = 0;         // initialize (Init / SubModel) at t0
+    virtual sc::Solution step(int nSteps = 1) = 0;         // advance nSteps * dTime
+    virtual double       getStepSize() const = 0;
+    virtual void         setStepSize(double dT) = 0;
+};
+
+template <typename TDATA, class TSOLVERINTERFACE>
+class IModel {
+public:
+    using NameVector  = cnt::SafeFullVector<td::String>;
+    using ValueVector = cnt::SafeFullVector<TDATA>;
+    using IndexVector = cnt::SafeFullVector<uint32_t>;
+
+    virtual void   setSolutionOptions(const sc::SolutionOptions& options) = 0;
+    virtual void   setLogger(sc::ILog* pLog) = 0;
+    virtual bool   initFromFile(const td::String& fileModelName) = 0;      // .dmodl file
+    virtual bool   initFromString(const td::String& strModelContent) = 0;  // model text
+    virtual size_t getNumberOfVariables() const = 0;
+    virtual size_t getNumberOfParameters() const = 0;
+    virtual ssize_t getVariableIndex(const td::String& varName) const = 0;      // -1 if not found
+    virtual ssize_t getParameterIndex(const td::String& paramName) const = 0;   // -1 if not found
+    virtual NameVector  getVariableNames() const = 0;
+    virtual NameVector  getParameterNames() const = 0;
+    virtual IndexVector getOutputSymbolIndices() const = 0;                    // symbols marked [out]
+    virtual NameVector  getOutputSymbolNames(const IndexVector& symbIndices) const = 0;
+    virtual void getParameterValues(ValueVector& values) const = 0;
+    virtual bool getParameterValues(const IndexVector& indices, ValueVector& values) const = 0;
+    virtual void getVariableValues(ValueVector& values) const = 0;
+    virtual bool getOutputSymbolValues(const IndexVector& symbIndices, ValueVector& values) const = 0;
+    virtual bool setVariableValues(const ValueVector& values) = 0;
+    virtual bool setParameterValues(const IndexVector& indices, const ValueVector& values) = 0;
+    virtual TSOLVERINTERFACE* getSolverInterface() = 0;                         // IStatic* or IDynamic*
+    virtual void release() = 0;
+};
+
+using IRealStaticModel   = IModel<double,     IStatic>;
+using ICmplxStaticModel  = IModel<td::cmplx,  IStatic>;
+using IRealDynamicModel  = IModel<double,     IDynamic>;
+
+MODELSOLVER_API sc::ILog*          getConsoleLogger();
+MODELSOLVER_API IRealStaticModel*  createRealStaticModel (IStatic::Problem,  ILog* pLog = nullptr, unsigned int maxIter = 1000);
+MODELSOLVER_API ICmplxStaticModel* createCmplxStaticModel(IStatic::Problem,  ILog* pLog = nullptr, unsigned int maxIter = 1000);
+MODELSOLVER_API IRealDynamicModel* createRealDynamicModel(IDynamic::Problem, ILog* pLog = nullptr, unsigned int maxIter = 1000);
+}
+```
+
+`sc::Solution` (from `sc/SolutionOptions.h`) is `OK, BaseOK, Iterating, LimitFix, NewPass, EmptyMatrix,
+FactorizationError, SolutionError, Oscillation, NoImprovement, MaximumIteration, SubmodelFailed`.
+
+The mapping to Python is one to one: `createRealStaticModel` ↔ `dTwin.createRealStaticModel`,
+`getSolverInterface()->step(n)` ↔ `model.getSolverInterface().step(n)`, and so on.
+
+### 16.2 Static model from C++
+
+```cpp
+#include <sc/IModel.h>
+#include <mem/PointerReleaser.h>
+
+int solvePowerFlow(const td::String& fileName)
+{
+    sc::IRealStaticModel* pModel = sc::createRealStaticModel(sc::IStatic::Problem::NLE, sc::getConsoleLogger());
+    mem::PointerReleaser releaser(pModel);            // calls pModel->release() at scope exit
+
+    if (!pModel->initFromFile(fileName))
+        return -1;
+
+    // change a parameter (e.g. a load) before solving
+    sc::IRealStaticModel::IndexVector idx(1);
+    sc::IRealStaticModel::ValueVector val(1);
+    idx[0] = (uint32_t) pModel->getParameterIndex("P3_inj");
+    val[0] = -0.4;
+    pModel->setParameterValues(idx, val);
+
+    if (pModel->getSolverInterface()->solve() != sc::Solution::OK)
+        return -2;
+
+    auto outIdx   = pModel->getOutputSymbolIndices();     // everything marked [out]
+    auto outNames = pModel->getOutputSymbolNames(outIdx);
+    sc::IRealStaticModel::ValueVector outVals;
+    pModel->getOutputSymbolValues(outIdx, outVals);
+    for (size_t i = 0; i < outNames.size(); ++i)
+        std::cout << outNames[i] << " = " << outVals[i] << std::endl;
+    return 0;
+}
+```
+
+A complex model is the same code with `sc::ICmplxStaticModel`, `sc::createCmplxStaticModel` and
+`td::cmplx` values; a WLS or EC-WLS estimator uses `sc::IStatic::Problem::WLS` and sets the
+measurements as parameters before each `solve()`.
+
+### 16.3 Dynamic model: the digital-twin step loop in C++
+
+```cpp
+sc::IRealDynamicModel* pModel = sc::createRealDynamicModel(sc::IDynamic::Problem::DAE, sc::getConsoleLogger());
+mem::PointerReleaser releaser(pModel);
+if (!pModel->initFromFile(fileName))
+    return;
+
+sc::IDynamic* pSolver = pModel->getSolverInterface();
+if (pSolver->getStepSize() <= 0)
+    pSolver->setStepSize(0.01);                         // 10 ms
+pSolver->reset(0);                                       // t = 0, Init + SubModel
+
+auto outIdx = pModel->getOutputSymbolIndices();
+sc::IRealDynamicModel::IndexVector parIdx(1);
+sc::IRealDynamicModel::ValueVector parVal(1), outVals;
+parIdx[0] = (uint32_t) pModel->getParameterIndex("P_load");
+
+while (running)                                          // YOUR clock: timer, PLC cycle, HIL rig
+{
+    parVal[0] = readLoadFromField();                     // world -> twin (netOp, OPC UA, Modbus, ...)
+    pModel->setParameterValues(parIdx, parVal);
+
+    if (pSolver->step() != sc::Solution::OK)             // advance one dTime
+        break;
+
+    pModel->getOutputSymbolValues(outIdx, outVals);      // twin -> world, web clients, plots
+    publish(outVals);
+}
+```
+
+The complete, compilable version (static NLE and dynamic DAE tests that change a load parameter, step the
+model and write the output symbols to text files) is [`examplesInCpp/modSolverTest/src/main.cpp`](examplesInCpp/modSolverTest/src/main.cpp).
+It builds with CMake on Windows, macOS and Linux against the natID SDK
+([`examplesInCpp/modSolverTest/README.md`](examplesInCpp/modSolverTest/README.md)).
+
+### 16.4 Client-server digital twins with netOp (HTTP + WebSockets)
+
+netOp implements the **client-server paradigm** for twins. A typical deployment:
+
+```text
+ field devices / HIL rig            dTwin server app (C++)                         clients
+ ─────────────────────────          ──────────────────────────────────────         ─────────────────────────
+  sensors, PLC, relays    ──TCP──▶   modSolver: IRealDynamicModel::step()           browser dashboard
+  (netOp TCPClient/Server) ◀──────   netOp WebServer: static pages + REST-like      (HTTP: reports, tracking)
+                                       dynamic requests (addDynamicRequest)   ◀──▶
+                                     netOp WSServerManager: push notifications ──▶  WebSocket clients
+                                       (broadcast states, alarms, events)     ◀──   (method invocations:
+                                                                                     setpoints, breaker ops,
+                                                                                     what-if runs)
+```
+
+- **`no::WebServer`** serves static resources (HTML, JS, CSS of a small reporting/tracking dashboard) and
+  **dynamic requests**: `addDynamicRequest("name", paramTypes, nParams, &MyServer::handler, this)` maps a
+  URL to a C++ member function, for example "return the last 10 s of frequency" or "run a what-if
+  scenario and return the result".
+- **`no::WSServerManager`** keeps the WebSocket connections (with optional authentication via
+  `onUpgradeRequest` / `findUser`). The twin **pushes** notifications to every client (new states, limit
+  violations, events) and receives **method invocations** from clients in `onMsgRead` (change a set
+  point, open a breaker, start an estimation).
+- **`no::WebClient` / `no::WSClientManager`** implement the client side, for C++ clients, operator
+  consoles or twin-to-twin links.
+- Everything runs asynchronously in the natID event loop, so one process can step the model, serve the
+  web page and talk to the field.
+
+The natID examples `ChatServer` / `ChatClient` (WebSocket server and client with a GUI) and
+`Networking/HTTPTest` (HTTP server with static and dynamic requests) are good starting points; combine them
+with the step loop above. On the Python side the same architecture is built with any Python web
+framework (for example a WebSocket server in `asyncio`) around `step()`.
+
+### 16.5 Building dTwin apps in C++ and Python
+
+| Building block | C++ | Python |
+|---|---|---|
+| Solve static/dynamic `.dmodl` models | modSolver + `sc/IModel.h` | `pip install dTwin` |
+| Model editor inside the app | natCode (`gui::CodeEditor`) | any editor; models are text |
+| GUI, plots, tables, dark/light mode | natGUI (+ `.vmodl` visual models) | matplotlib, Qt, web UI |
+| Communication with the real world | netOp: TCP, HTTP, WebSockets | sockets, OPC UA, Modbus, MQTT libraries |
+| Reporting, tracking, push notifications, remote method invocation | netOp `WebServer` + `WSServerManager` | web framework + WebSockets |
+| Time synchronization / HIL pacing | your clock calls `step()` | your clock calls `step()` |
+| Machine learning | link your C++ ML library | Gymnasium wrapper (`dTwin[gym]`) |
+
+With these pieces, the same `.dmodl` model becomes a **monitoring twin**, an **operator training
+simulator**, a **what-if tool**, a **state estimator**, a **controller test bench** or a
+**hardware-in-the-loop** simulator, in C++ or in Python.
+
+---
+
+## 17. modelSolver: terminal solver
 
 The dTwin application saves models as `.dmodl` text files. The same files are used by:
 
@@ -1301,7 +1530,7 @@ modelSolver paper with their reference outputs (`Ex_1.txt` … `Ex_8.txt`).
 
 ---
 
-## 17. MATPOWER converters (Python)
+## 18. MATPOWER converters (Python)
 
 [`Converters/PSA`](Converters/PSA) converts [MATPOWER](https://matpower.org) cases (`.m`) into dTwin models:
 
@@ -1342,12 +1571,12 @@ write text. For tighter integration, write a plugin.
 
 ---
 
-## 18. C++ plugins
+## 19. C++ plugins
 
 A plugin is a shared library with its own GUI that appears in the application menu *Model → Import*. It
 reads any input (a file format, a database, a form) and writes the **main model** and the **visual model**
 directly into memory archives handed over by the application, so the model opens in the editor without
-intermediate files. The interface is [`sc::IPlugin`](https://github.com/idzafic) from the natID SDK
+intermediate files. The interface is [`sc::IPlugin`](https://github.com/idzafic/natID/blob/main/natID.SDK/Common/Include/sc/IPlugin.h) from the natID SDK
 (`natID.SDK/Common/Include/sc/IPlugin.h`):
 
 ```cpp
@@ -1376,7 +1605,7 @@ accelerometer record → DAE model and plots) is in **[Plugin/README.md](Plugin/
 
 ---
 
-## 19. Interoperability with AI tools and LLMs
+## 20. Interoperability with AI tools and LLMs
 
 - **Text in, results out.** A dTwin model is a short text with math expressions, `if/else` and
   `switch/case`. Large language models write such text reliably, much more reliably than solver code with
@@ -1394,7 +1623,7 @@ accelerometer record → DAE model and plots) is in **[Plugin/README.md](Plugin/
 
 ---
 
-## 20. Repository layout
+## 21. Repository layout
 
 ```text
 README.md                  this document
@@ -1408,7 +1637,7 @@ examples/                  .dmodl / .vmodl examples (also in the application men
   PowerSystem/             power flow, state estimation, dynamics (real, complex, MATPOWER based)
   python/                  Python examples: static/, dynamic/, gym/
   modelSolverTest.py, ieee9.py, plotTable.py
-examplesInCpp/             C++ example using the model solver libraries
+examplesInCpp/             C++ example using modSolver through sc/IModel.h
 models/                    models used by the Python examples
 Converters/PSA/            MATPOWER -> .dmodl converters
 Plugin/                    C++ plugin example (EQPlugin) and a test host (TestEQPlugin)
@@ -1418,7 +1647,7 @@ images/                    screenshots
 
 ---
 
-## 21. How to cite dTwin
+## 22. How to cite dTwin
 
 Whoever uses dTwin (application, Python package, modelSolver or libraries) in academic work should refer
 to the papers listed here. At the moment this is the following paper; future papers will be added to
@@ -1440,7 +1669,7 @@ this list.
 
 ---
 
-## 22. License and contact
+## 23. License and contact
 
 See [LICENSE](LICENSE). The Python package prints its license note (academic license) on import.
 
