@@ -1,0 +1,23 @@
+Header:
+	newTab = false 	//true: create new tab whenever figure changes, false: update figure in the existing tab
+end
+Model [name="Telegrapher 1D"]:
+Plots [backColor=auto]: //auto - system back color, light - white background, dark - black background
+	//voltage wave travelling along the line (source end, 1/4, 1/2, 3/4 and load end)
+	linePlot [xLabel="Time [s]" yLabel="Voltage [p.u.]" name="Voltages along the line"]:
+		vLine@ -> 1 [width=2 pattern=dot name="t = len/c"]
+		@x << t
+		@y << v_0 [width=2 colorL=black colorD=white name="source end"]
+		@y << v_10 [width=2 colorL=darkBlue colorD=cyan name="x = 0.25"]
+		@y << v_20 [width=2 colorL=darkGreen colorD=green name="x = 0.5"]
+		@y << v_30 [width=2 colorL=brown colorD=yellow name="x = 0.75"]
+		@y << v_40 [width=2 colorL=darkRed colorD=red name="load end"]
+		@cond -> repeat# == 0
+	end
+	linePlot [xLabel="Time [s]" yLabel="Current [p.u.]" name="Currents"]:
+		@x << t
+		@y << i_1 [width=2 colorL=black colorD=white name="i_1 (source)"]
+		@y << i_40 [width=2 colorL=darkRed colorD=red name="i_40 (load)"]
+		@cond -> repeat# == 0
+	end
+end //end of visual model

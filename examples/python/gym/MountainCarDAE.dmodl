@@ -1,0 +1,24 @@
+Header:
+	dTime = 0.1		// integration step; the RL environment integrates 10 steps (1 time unit) per action
+	maxIter = 20
+	report = Solved
+end
+// Mountain car as a DAE: an underpowered car in a valley must rock back and forth to reach the flag.
+// Road height h(x) = 0.45*sin(3x) + 0.55; gravity pulls along the slope (classic RL benchmark dynamics).
+Model [type=DAE domain=real method=Trapezoidal name="MountainCarDAE"]:
+Vars [out=true]:
+	x = -0.5						// position (differential state)
+	v = 0							// velocity (differential state)
+	h = 0.45*sin(3*x) + 0.55		// road height at the car (algebraic state)
+	a = force*u - gravity*cos(3*x)	// acceleration along the road (algebraic state)
+Params:
+	force = 0.001		// engine acceleration
+	gravity = 0.0025	// slope acceleration coefficient
+	u = 0				// engine command from the agent: -1 (push left), 0 (coast), 1 (push right)
+ODEs:
+	x' = v
+	v' = a
+NLEs:
+	h = 0.45*sin(3*x) + 0.55
+	a = force*u - gravity*cos(3*x)
+end

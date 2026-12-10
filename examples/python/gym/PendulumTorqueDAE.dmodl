@@ -1,0 +1,26 @@
+Header:
+	dTime = 0.005
+	maxIter = 20
+	report = Solved
+end
+// Torque-driven pendulum as a DAE: theta and omega are differential states, the bob position (x, y)
+// is algebraic. theta = 0 hangs down, theta = pi is upright. The agent sets the torque u.
+Model [type=DAE domain=real method=Trapezoidal name="Torque-driven pendulum (DAE)"]:
+Vars [out=true]:
+	theta = 0		// differential states
+	omega = 0
+	x = 0			// algebraic states: bob position
+	y = -1
+Params:
+	g = 9.81
+	l = 1
+	m = 1
+	b = 0.05		// viscous friction
+	u = 0			// torque applied by the agent
+ODEs:
+	theta' = omega
+	omega' = -g/l*sin(theta) - b/(m*l^2)*omega + u/(m*l^2)
+NLEs:
+	x = l*sin(theta)
+	y = -l*cos(theta)
+end
